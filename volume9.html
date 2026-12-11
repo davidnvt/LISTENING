@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VOLUME 9 – Listening</title>
+<style>
+:root { --fs: 15px; --blue: #1f5fbf; --line: #c9ccd1; --bg: #fff; --ink: #1d1d1f; --grey: #f2f3f5; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font-family: Arial, Helvetica, sans-serif; font-size: var(--fs); color: var(--ink); background: var(--bg); }
+button { font: inherit; cursor: pointer; }
+.hide { display: none !important; }
+/* ---------- header ---------- */
+#hdr { position: fixed; top: 0; left: 0; right: 0; height: 56px; display: flex; align-items: center; gap: 16px; padding: 0 18px; background: #fff; border-bottom: 1px solid var(--line); z-index: 20; }
+#hdr .brand { font-weight: bold; font-size: 20px; letter-spacing: .5px; color: #222; }
+#hdr .brand small { color: #555; font-weight: normal; font-size: 13px; letter-spacing: 0; margin-left: 6px; }
+#hdr .cand { font-size: 13px; color: #333; }
+#hdr .sp { flex: 1; }
+#timer { font-size: 15px; font-weight: bold; display: flex; align-items: center; gap: 6px; }
+#timer.warn { color: #c8102e; }
+.hbtn { background: none; border: 1px solid transparent; border-radius: 4px; padding: 6px 8px; display: flex; align-items: center; gap: 6px; color: #222; }
+.hbtn:hover { border-color: var(--line); background: var(--grey); }
+#vol { width: 90px; }
+#menu { position: absolute; top: 52px; right: 14px; background: #fff; border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 6px 20px rgba(0,0,0,.15); padding: 10px 14px; font-size: 14px; }
+#menu label { display: block; padding: 4px 0; cursor: pointer; }
+/* ---------- part box + questions ---------- */
+#test { position: fixed; top: 56px; bottom: 52px; left: 0; right: 0; display: flex; flex-direction: column; }
+#partbox { margin: 12px 18px 0; padding: 10px 14px; background: var(--grey); border: 1px solid var(--line); border-radius: 4px; }
+#partbox b { display: block; font-size: 1.05em; }
+#qarea { flex: 1; overflow: auto; padding: 8px 18px 40px; }
+#qarea .inner { max-width: 1000px; }
+.qh { font-weight: bold; font-size: 1.05em; margin: 22px 0 6px; }
+.qp { margin: 4px 0; }
+.qt { font-weight: bold; text-align: center; margin: 16px 0 8px; font-size: 1.1em; }
+.qex { margin: 10px 0 4px; color: #333; }
+.line { margin: 14px 0; line-height: 2.1; }
+.notes { border: 1px solid var(--line); padding: 10px 18px; margin: 10px 0; line-height: 2.1; }
+.notes .nh { font-weight: bold; margin-top: 10px; }
+input.gap { width: 145px; height: 23px; border: 1px solid #111; border-radius: 3px; text-align: center; font: inherit; padding: 0 6px; margin: 0 4px; vertical-align: middle; background: #fff; }
+input.gap::placeholder { color: #222; font-weight: bold; }
+input.gap:focus { outline: 2px solid var(--blue); border-color: var(--blue); }
+.mc { margin: 18px 0; }
+.mc .qq { font-weight: bold; margin-bottom: 6px; }
+.mc .qq .n { display: inline-block; min-width: 28px; margin-right: 8px; }
+.opt { display: flex; align-items: flex-start; gap: 10px; padding: 7px 10px; margin: 3px 0 3px 28px; border-radius: 4px; cursor: pointer; max-width: 760px; }
+.opt:hover { background: var(--grey); }
+.opt input { margin: 3px 0 0; width: 17px; height: 17px; accent-color: var(--blue); }
+.opt.sel { background: #e3ecfa; }
+.opt b { min-width: 16px; }
+.mc.cur .qq, .line.cur, .nl.cur { background: linear-gradient(transparent 0, transparent); }
+/* plan */
+.plan { display: flex; gap: 26px; align-items: flex-start; flex-wrap: wrap; margin: 12px 0; }
+.planimg { position: relative; flex: 1 1 560px; max-width: 720px; }
+.planimg svg { width: 100%; height: auto; display: block; }
+.dz { position: absolute; min-height: 34px; border: 2px dashed #6b7280; background: rgba(255,255,255,.92); border-radius: 4px; font-size: 12.5px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px 4px; line-height: 1.15; cursor: pointer; }
+.dz .num { font-weight: bold; }
+.dz.full { border-style: solid; border-color: var(--blue); }
+.dz.over { background: #dbe7fb; }
+.dz.cur { outline: 2px solid var(--blue); }
+.optlist { flex: 0 1 240px; }
+.optlist .ttl { font-weight: bold; margin-bottom: 8px; }
+.chip { border: 1px solid #8a8f98; border-radius: 4px; padding: 7px 10px; margin: 6px 0; background: #fff; cursor: grab; user-select: none; }
+.chip.pick { outline: 2px solid var(--blue); background: #e3ecfa; }
+.chip.used { display: none; }
+mark.hl { background: #ffe066; }
+/* ---------- footer nav ---------- */
+#nav { position: fixed; left: 0; right: 0; bottom: 0; height: 52px; background: #f7f8f9; border-top: 1px solid #e1e3e6; display: flex; align-items: stretch; z-index: 20; }
+#nav .parts { flex: 1; display: flex; overflow-x: auto; }
+.pt { flex: 1 1 0; display: flex; align-items: center; gap: 6px; padding: 0 16px; white-space: nowrap; cursor: pointer; font-size: 15px; }
+.pt:hover:not(.on) { background: #eef0f2; }
+.pt .pl { font-weight: bold; margin-right: 4px; }
+.pt .cnt { color: #222; }
+.pt.on { flex: 1.6 1 0; cursor: default; }
+.pt.on .cnt { display: none; }
+.qn { min-width: 22px; height: 26px; border: 1.5px solid transparent; border-radius: 3px; background: none; padding: 0 3px; font-size: 15px; color: #222; position: relative; }
+.qn.ans { background: #dfe6ef; }
+.qn.cur { border-color: #3b78c2; }
+.qn.flag { border-radius: 50%; border-color: #c8102e; }
+.qns { display: none; gap: 3px; margin-left: 10px; }
+.pt.on .qns { display: flex; }
+#submitbtn { width: 52px; border: 0; background: #e6e8eb; font-size: 22px; color: #111; }
+#submitbtn:hover { background: #d5d8dc; }
+.arrows { position: fixed; right: 6px; bottom: 60px; display: flex; gap: 8px; z-index: 21; }
+.arrows button { width: 56px; height: 56px; border: 0; border-radius: 3px; color: #fff; font-size: 30px; line-height: 1; }
+#prevbtn { background: #5b5d60; } #nextbtn { background: #111; }
+.arrows button:hover { filter: brightness(1.2); }
+#exitbtn { border: 1px solid var(--line); }
+/* ---------- screens ---------- */
+.screen { max-width: 760px; margin: 0 auto; padding: 90px 22px 40px; line-height: 1.55; }
+.screen h1 { font-size: 24px; margin: 0 0 6px; }
+.screen .box { border: 1px solid var(--line); border-radius: 6px; padding: 16px 20px; margin: 16px 0; }
+.screen h3 { margin: 0 0 8px; font-size: 16px; }
+.pbtn { background: var(--blue); color: #fff; border: 0; border-radius: 4px; padding: 11px 26px; font-size: 16px; }
+.pbtn:disabled { background: #9db5dd; cursor: default; }
+.gbtn { background: #fff; color: var(--ink); border: 1px solid #8a8f98; border-radius: 4px; padding: 9px 18px; }
+.field { display: flex; gap: 10px; align-items: center; margin: 8px 0; }
+.field input[type=text] { flex: 1; max-width: 320px; height: 36px; border: 1px solid #8a8f98; border-radius: 4px; padding: 0 10px; font: inherit; }
+.back { display: inline-block; color: var(--blue); text-decoration: none; font-size: 15px; font-weight: bold; border: 1px solid #b9cbe8; background: #f3f7fd; border-radius: 4px; padding: 7px 14px; margin-bottom: 10px; }
+.back:hover { background: #e3ecfa; }
+.tlist a { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border: 1px solid var(--line); border-radius: 6px; margin: 10px 0; text-decoration: none; color: var(--ink); }
+.tlist a:hover { border-color: var(--blue); background: #f6f9fe; }
+/* modal + ctx */
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; z-index: 50; }
+.modal .card { background: #fff; border-radius: 6px; padding: 22px 26px; max-width: 440px; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+.modal .acts { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; }
+#ctx { position: fixed; background: #fff; border: 1px solid var(--line); border-radius: 4px; box-shadow: 0 4px 14px rgba(0,0,0,.18); z-index: 60; padding: 4px 0; font-size: 14px; }
+#ctx div { padding: 7px 18px; cursor: pointer; }
+#ctx div:hover { background: var(--grey); }
+/* results */
+#result .score { display: flex; gap: 18px; flex-wrap: wrap; }
+#result .score .big { flex: 1 1 160px; border: 1px solid var(--line); border-radius: 6px; padding: 14px 18px; text-align: center; }
+#result .score .big b { display: block; font-size: 34px; color: var(--blue); }
+table.rv { border-collapse: collapse; width: 100%; margin: 8px 0 18px; font-size: 14px; }
+table.rv th, table.rv td { border: 1px solid var(--line); padding: 7px 9px; text-align: left; vertical-align: top; }
+table.rv th { background: var(--grey); }
+table.rv tr.q { cursor: pointer; }
+table.rv tr.q:hover td { background: #f8f9fb; }
+table.rv td.ok { color: #137333; font-weight: bold; }
+table.rv td.no { color: #c8102e; font-weight: bold; }
+table.rv tr.exr td { background: #fffbea; color: #333; font-size: 13.5px; }
+.trp p { margin: 8px 0; }
+details { border: 1px solid var(--line); border-radius: 6px; padding: 8px 14px; margin: 10px 0; }
+summary { cursor: pointer; font-weight: bold; }
+#rvaudio { width: 100%; margin: 6px 0 12px; }
+@media (max-width: 760px) {
+  #hdr .cand, #hdr .brand small { display: none; }
+  .pt { padding: 0 8px; } .qn { width: 26px; }
+  input.gap { width: 120px; }
+}
+</style>
+</head>
+<body>
+<header id="hdr" class="hide">
+  <button class="hbtn" id="exitbtn" title="Quay lại VOLUME 9">← VOLUME 9</button>
+  <div class="brand">IELTS <small>Listening</small></div>
+  <div class="cand" id="cand"></div>
+  <div class="sp"></div>
+  <div id="timer" aria-live="polite"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg><span id="tleft"></span></div>
+  <div class="sp"></div>
+  <label class="hbtn" title="Volume"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg><input type="range" id="vol" min="0" max="1" step="0.05" value="1"></label>
+  <button class="hbtn" id="setbtn" title="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <div id="menu" class="hide">
+    <b>Text size</b>
+    <label><input type="radio" name="fs" value="15px" checked> Standard</label>
+    <label><input type="radio" name="fs" value="17px"> Large</label>
+    <label><input type="radio" name="fs" value="19px"> Extra large</label>
+  </div>
+</header>
+
+<div id="home" class="screen hide">
+  <a class="back" href="index.html#f/volume-9">← Luyện nghe IELTS</a>
+  <h1 id="vtitle"></h1>
+  <p>Mỗi đề là một bài thi Listening hoàn chỉnh (4 phần, 40 câu) với giao diện giống thi trên máy tính: audio chỉ phát một lần, có đồng hồ đếm giờ, thanh chuyển câu ở cuối màn hình và 2 phút kiểm tra lại sau khi audio kết thúc.</p>
+  <div class="tlist" id="tlist"></div>
+</div>
+
+<div id="start" class="screen hide">
+  <a class="back" href="#">← Quay lại VOLUME 9</a>
+  <h1 id="stitle"></h1>
+  <div class="box">
+    <h3>Confirm your details</h3>
+    <div class="field"><label for="cname">Name</label><input type="text" id="cname" placeholder="Your name" autocomplete="name"></div>
+  </div>
+  <div class="box">
+    <h3>Sound check</h3>
+    <p>Put on your headphones and click <b>Play sound</b>. You should hear the beginning of the recording. Adjust the volume, then click <b>Stop</b>.</p>
+    <button class="gbtn" id="sndbtn">▶ Play sound</button>
+  </div>
+  <div class="box">
+    <h3>IELTS Listening · Time: approximately 30 minutes</h3>
+    <b>INSTRUCTIONS TO CANDIDATES</b>
+    <ul>
+      <li>Answer <b>all</b> the questions.</li>
+      <li>You can change your answers at any time during the test.</li>
+    </ul>
+    <b>INFORMATION FOR CANDIDATES</b>
+    <ul>
+      <li>There are 40 questions in this test. Each question carries one mark.</li>
+      <li>There are four parts to the test.</li>
+      <li>You will hear each part <b>once only</b>.</li>
+      <li>For each part of the test there will be time for you to look through the questions and time for you to check your answers.</li>
+      <li>When the recording ends you have <b>2 minutes</b> to check your answers.</li>
+    </ul>
+    <label style="display:flex;gap:8px;align-items:center;font-size:14px;color:#444"><input type="checkbox" id="practice" checked> Chế độ luyện tập: hiện thanh điều khiển audio (tạm dừng, tua)</label>
+  </div>
+  <button class="pbtn" id="startbtn">Start test</button>
+</div>
+
+<div id="test" class="hide">
+  <div id="partbox"><b id="ptitle"></b><span id="pintro"></span></div>
+  <audio id="pcontrols" controls class="hide" style="margin:8px 18px 0;width:calc(100% - 36px)"></audio>
+  <div id="qarea"><div class="inner" id="qinner"></div></div>
+</div>
+
+<footer id="nav" class="hide">
+  <div class="parts" id="parts"></div>
+  <button id="submitbtn" title="Submit test">✓</button>
+</footer>
+<div class="arrows hide" id="arrows"><button id="prevbtn" title="Previous">←</button><button id="nextbtn" title="Next">→</button></div>
+
+<div id="result" class="screen hide"></div>
+<div id="ctx" class="hide"></div>
+<div id="modal" class="modal hide"><div class="card"><div id="mtext"></div><div class="acts" id="macts"></div></div></div>
+
+<script>
+const VOL = {"title": "VOLUME 9", "tests": [{"id": "test1", "title": "Test 1", "audio": "audio/a337.mp3", "dur": 1612.8, "parts": [{"start": 0, "q": [1, 10], "intro": "Listen and answer questions 1–10.", "blocks": [{"h": "Questions 1–10"}, {"p": "Complete the sentences below."}, {"p": "Write <b>NO MORE THAN THREE WORDS AND/OR A NUMBER</b> for each answer."}, {"ex": "<i>Example:</i> Jim wants to find out about a <b><u>room</u></b>."}, {"lines": ["Jim's weekly rent will be $ {1}", "Jim can park his car in the {2}", "The telephone is in the {3}", "Jim will bring a {4} for his bedroom.", "Peter would like Jim to bring a {5}", "Peter and Jim will probably watch TV on {6}", "Jim works in a {7} twice a week.", "Peter will share the cost of {8} with Jim.", "Peter wants Jim to move in by {9}", "Jim agrees to move in after his {10}"]}]}, {"start": 371, "q": [11, 20], "intro": "Listen and answer questions 11–20.", "blocks": [{"h": "Questions 11–17"}, {"p": "Complete the sentences below."}, {"p": "Write <b>NO MORE THAN THREE WORDS AND/OR A NUMBER</b> for each answer."}, {"t": "Springdown Junior School"}, {"lines": ["The school day starts at {11} with registration, and finishes at 4 p.m.", "The school canteen offers a {12} for lunch.", "The morning and afternoon breaks each last for {13}.", "On Thursday afternoons all children must take part in {14}.", "Every term the children do a special {15}.", "The children are given tests each {16}.", "The children can go to {17} after school to learn new skills such as music."]}, {"h": "Questions 18–20"}, {"p": "Label the plan below."}, {"p": "Drag the correct answer, <b>A–G</b>, into boxes <b>18–20</b> on the plan."}, {"plan": {"ns": [18, 19, 20], "opts": [["A", "music room"], ["B", "assembly hall"], ["C", "computer room"], ["D", "cloakroom"], ["E", "Head's office"], ["F", "reception"], ["G", "gym"]]}}]}, {"start": 776, "q": [21, 30], "intro": "Listen and answer questions 21–30.", "blocks": [{"h": "Questions 21–24"}, {"p": "Choose the correct letter, <b>A, B</b> or <b>C</b>."}, {"t": "Forensic Linguistics"}, {"mc": {"n": 21, "q": "What do the students agree about defining forensic linguistics?", "o": ["The dictionary definition was not very useful.", "They could provide an example of the kind of work involved.", "They should read about the subject to see how it is described."]}}, {"mc": {"n": 22, "q": "Jen thinks it will be difficult to analyse the voice recording because", "o": ["it is not of good quality.", "the accent is difficult to understand.", "she doesn't know if the speaker is male or female."]}}, {"mc": {"n": 23, "q": "Why does Jen think that the ‘suspect’ might vary their voice patterns?", "o": ["because they're being recorded", "because they've been told to", "because they feel uncomfortable about their accent"]}}, {"mc": {"n": 24, "q": "What does Rob think about Jen's approach to study?", "o": ["She worries too much about her ability.", "She often ignores the most important issues.", "She has trouble getting started."]}}, {"h": "Questions 25 and 26"}, {"p": "Choose <b>TWO</b> letters, <b>A–E</b>."}, {"multi": {"ns": [25, 26], "q": "Which TWO books do Jen and Rob decide to get from the library?", "o": ["Voice Identification", "Modern Forensic Techniques", "Language and Crime", "Forensics Today", "Research Methods in Forensic Linguistics"]}}, {"h": "Questions 27 and 28"}, {"p": "Choose <b>TWO</b> letters, <b>A–E</b>."}, {"multi": {"ns": [27, 28], "q": "Which TWO practical considerations are both Jen and Rob concerned about?", "o": ["how much time they have for writing up the project", "being able to do enough research", "only speaking to the ‘suspect’ once", "using recording equipment", "how easy it will be to contact the ‘suspect’"]}}, {"h": "Questions 29 and 30"}, {"p": "Choose <b>TWO</b> letters, <b>A–E</b>."}, {"multi": {"ns": [29, 30], "q": "Which TWO sections of the project will Rob write alone?", "o": ["Methodology", "Literature review", "Introduction", "Analysis", "Discussion and conclusions"]}}]}, {"start": 1169, "q": [31, 40], "intro": "Listen and answer questions 31–40.", "blocks": [{"h": "Questions 31–40"}, {"p": "Complete the notes below."}, {"p": "Write <b>ONE WORD ONLY</b> for each answer."}, {"t": "Dormancy"}, {"notes": ["Organisms enter a state of dormancy, or inactivity, to:", "• save available {31}", "• reduce demands on their environment", "#Value of dormancy", "Organisms which become dormant:", "• can live in conditions which are environmentally {32}", "• can live in a wider range of places", "• have less {33} from other animals", "#Causes of dormancy", "• changes in temperature and {34}", "• availability of food, water, oxygen", "#Dormancy in insects", "• There may be a {35} in their metabolism (diapause)", "• Diapause occurs during extreme conditions, or as part of the life cycle", "#The African lungfish", "• It buries itself in the {36} and creates a slimy cocoon", "• Two dangers: {37} and desiccation", "#Snails", "• Some close their shells with a membrane during dormancy", "• Light-coloured shells reflect sunlight and limit {38}", "#Hibernation", "• Only warm-blooded animals hibernate", "#The Arctic ground squirrel", "• It hibernates in an insulated, underground {39}", "• It loses 40% of its weight during hibernation", "• When it wakes up, the first part of the body to heat up is the {40}"]}]}], "key": {"1": ["80", "eighty", "80 dollars", "80 a week"], "2": ["garage"], "3": ["kitchen"], "4": ["heater"], "5": ["toaster"], "6": ["friday evening", "friday evenings", "friday night", "friday"], "7": ["supermarket"], "8": ["petrol", "the petrol", "gas"], "9": ["1st of june", "1st june", "1 june", "june 1st", "june 1", "june the 1st", "the 1st of june", "first of june", "june first", "1/6", "01/06", "1 jun"], "10": ["exam", "exams"], "11": ["855", "855 am", "855am", "five to nine"], "12": ["hot meal", "hot meals"], "13": ["15 minutes", "fifteen minutes", "15 mins", "15 min", "15 minute"], "14": ["sports", "sport"], "15": ["poster"], "16": ["month"], "17": ["clubs", "club"], "18": ["E"], "19": ["A"], "20": ["G"], "21": ["B"], "22": ["A"], "23": ["B"], "24": ["A"], "25": ["B", "E"], "26": ["B", "E"], "27": ["A", "D"], "28": ["A", "D"], "29": ["C", "E"], "30": ["C", "E"], "31": ["resources"], "32": ["stressful"], "33": ["competition"], "34": ["light"], "35": ["reduction"], "36": ["mud"], "37": ["starvation"], "38": ["evaporation"], "39": ["nest"], "40": ["heart"]}, "show": {"1": "80", "2": "garage", "3": "kitchen", "4": "heater", "5": "toaster", "6": "Friday evening", "7": "supermarket", "8": "petrol", "9": "1st (of) June", "10": "exam", "11": "8.55 (a.m.)", "12": "hot meal", "13": "15 minutes", "14": "sports", "15": "poster", "16": "month", "17": "clubs", "18": "E – Head's office", "19": "A – music room", "20": "G – gym", "21": "B", "22": "A", "23": "B", "24": "A", "25": "B / E", "26": "B / E", "27": "A / D", "28": "A / D", "29": "C / E", "30": "C / E", "31": "resources", "32": "stressful", "33": "competition", "34": "light", "35": "reduction", "36": "mud", "37": "starvation", "38": "evaporation", "39": "nest", "40": "heart"}, "ex": {"1": "‘I have the large bedroom, so I pay $110 a week. Yours is $80 because it's a bit smaller.’ Bẫy: $110 là tiền phòng của Peter, $100 là chỗ ở cũ của Jim.", "2": "‘this house has a garage… there's still plenty of room for your car.’ Bẫy: ngoài đường (street) cấm đỗ, hẻm sau (back lane) quá hẹp.", "3": "‘Yeah, it's in the kitchen. It was in the living room, but it was hard to hear over the television.’ Bẫy: hall và living room là chỗ cũ/không có điện thoại.", "4": "‘it doesn't have a heater. – No problem. My friend has just given me one, so I'll bring that.’", "5": "‘we've just got a microwave and my mother bought me a rice cooker, but it would be great if you had a toaster.’ Bẫy: microwave và rice cooker đã có sẵn.", "6": "‘I usually watch the game on TV on Friday evening. – Me too, so that's good.’", "7": "‘I work at the supermarket on Tuesday and Thursday nights’ (= twice a week).", "8": "‘You could give me a lift. We can share the petrol.’", "9": "‘I need someone by the 1st of June when the new rent period starts.’", "10": "‘I've got an exam next week, so I'll move in after that.’", "11": "‘the bell is rung… at 8.55 so that we can take the register’ (take the register = registration). Bẫy: 8.45–8.50 là giờ đến trường, 9.00 là giờ chào cờ (assembly).", "12": "‘children can bring their own packed lunch or a hot meal is available.’ Bẫy: packed lunch là đồ học sinh tự mang, không phải căng tin cung cấp.", "13": "‘there are two breaks of 15 minutes’. Bẫy: ‘an hour for lunch’ là giờ ăn trưa.", "14": "‘on Thursday afternoons, rather than continuing with lessons, we expect the whole school to do sports.’", "15": "‘for each of the three terms, they are expected to produce a poster.’", "16": "‘every month, rather than the teacher giving the children a report… they have to do tests’. Bẫy: ‘over the year’ là thời gian ghi nhận kết quả.", "17": "‘many of them have set up clubs that the children go to for an extra hour to learn a new skill, such as music.’", "18": "‘on the right, where you would normally expect to find reception, you'll see the Head's office.’ Bẫy: reception (F) chỉ là nơi ‘thường thấy’, thực tế là phòng hiệu trưởng.", "19": "‘On the left of the classrooms, we have converted one of the old cloakrooms to create a music room’. Bẫy: cloakroom (D) là phòng cũ đã được đổi thành phòng nhạc; computer room (C) chỉ là dự định trong thư viện.", "20": "‘the old assembly hall next door, which… has now been turned into a gym’. Bẫy: assembly hall (B) là tên cũ của phòng này.", "21": "‘we can add something about what Forensic Linguists actually do to back it up. You know, like analysing documents…’ – ‘Good point. Let's do that.’ → đưa ví dụ về công việc. Bẫy A: từ điển cho định nghĩa ‘similar’, không phải vô ích.", "22": "‘Where we're really going to get in trouble is that the recording is very unclear.’ Bẫy C: ‘I can't even tell if it's a man or a woman. But I guess that doesn't matter’; giọng địa phương (B) cũng không phải vấn đề.", "23": "‘they might do something like speaking with another accent because the tutor suggests they do that just to test us.’ (tutor suggests = they've been told to).", "24": "‘don't start your usual self-doubt about whether you can do the work or not.’ → lo lắng về năng lực bản thân.", "25": "Chọn: Research Methods in Forensic Linguistics (‘I guess we ought to borrow that’) và Modern Forensic Techniques (‘we should get out…’). Loại: Forensics Today (‘needn't bother’), Language and Crime (đã mượn rồi), Voice Identification (mượn của bạn George).", "26": "Xem câu 25: đáp án B và E (thứ tự tuỳ ý).", "27": "Cả hai lo: thiết bị ghi âm (‘I'm not too good on the technical side of things. – Me neither.’) và thời gian viết báo cáo (‘I'm more worried about fitting in the writing up. – I know.’). Loại: được nói chuyện với ‘suspect’ nhiều lần; nghiên cứu thì ‘shouldn't be too hard’.", "28": "Xem câu 27: đáp án A và D (thứ tự tuỳ ý).", "29": "Rob nhận Introduction (‘Leave that to me’) và Jen đề nghị ‘I don't mind writing the methodology section if you feel comfortable doing the discussion and conclusions’. Literature review chia đôi, Analysis làm chung → không phải ‘alone’.", "30": "Xem câu 29: đáp án C và E (thứ tự tuỳ ý).", "31": "‘when they need to conserve the resources available to them’ (conserve = save).", "32": "‘can survive conditions which are stressful in environmental terms.’", "33": "‘the amount of competition they have to deal with from other creatures is greatly reduced.’", "34": "‘the most significant are changes in temperature and the amount of light organisms get.’", "35": "‘Insects can experience a reduction in their metabolism… called diapause.’", "36": "‘the African lungfish burrows deep into the mud.’ (burrows = buries itself).", "37": "‘One is the possibility of starvation… The other is desiccation’.", "38": "‘a rather brightly coloured shell reflecting the sunlight and so minimising evaporation.’ (minimising = limit).", "39": "‘This squirrel digs underground and builds a nest that is insulated.’", "40": "‘The area around the heart warms more quickly than the rest of the animal.’"}, "tr": [["You will hear a number of different recordings, and you will have to answer questions on what you hear. There will be time for you to read the instructions and questions, and you will have a chance to check your work. All the recordings will be played once only.", "The test is in four sections. Write all your answers in the Listening Question Booklet. At the end of the test, you will be given ten minutes to transfer your answers to an answer sheet.", "Now turn to section one on page two of your question booklet. Section one. You will hear two students called Peter and Jim talking about sharing a house together.", "First, you have some time to look at questions one to five on page two. You will see that there is an example that has been done for you. On this occasion only, the conversation relating to this will be played first.", "Hi, I'm Jim. I'm here about the room. Hi, I'm Peter.", "We talked on the phone, didn't we? Come on in. Great. I just need to find out a few things before I make up my mind.", "Jim is here to find out about a room, so room has been written in the space. Now we shall begin. You should answer the questions as you listen because you will not hear the recording a second time.", "Listen carefully and answer questions one to five. Hi, I'm Jim. I'm here about the room.", "Hi, I'm Peter. We talked on the phone, didn't we? Come on in. Great.", "I just need to find out a few things before I make up my mind. Okay. Well, first of all, I wasn't quite clear about the rent.", "It depends on the room you have. I have the large bedroom, so I pay $110 a week. Yours is $80 because it's a bit smaller.", "That's not too bad. The last place I was in was $100 a week and it was much smaller. And it seems like a good location.", "Yeah, and the shops are pretty close. The only thing is it's not very good for public transport. The nearest bus stop is quite a walk.", "That's not a problem. I've got a car. By the way, is there anywhere I can park? Well, you're lucky because this house has a garage.", "At the moment there are some empty boxes in there, but there's still plenty of room for your car. You can't park in the street, it's zoned no parking, and the back lane is too narrow. Fine.", "Now, what about phone calls? I didn't see a phone in the hall when I came in. I've got a mobile which my friends usually call me on, but a phone in the house is useful. Yeah, it's in the kitchen.", "It was in the living room, but it was hard to hear over the television. Oh, and we pay for our own calls. That's fair enough.", "And what about my room? Yes, we'll go up and look in a minute. It's at the front of the house. It's a nice room and there's a cupboard and desk in there already.", "But it does get quite cold at night in that room and it doesn't have a heater. No problem. My friend has just given me one, so I'll bring that.", "He's gone travelling and has left me with a big box of things to mind. Anything else I can bring? Well, we've just got a microwave and my mother bought me a rice cooker, but it would be great if you had a toaster. Mine's just broken.", "I'll have a look in the box. Before you hear the rest of the conversation, you have some time to look at questions 6 to 10 on page 2. Now listen and answer questions 6 to 10. One thing.", "I'm a keen sports fan and I usually watch the game on TV on Friday evening. Would that be OK? Me too, so that's good. And I work at the supermarket on Tuesday and Thursday nights.", "Great. You can do the shopping then. Do you have most of your lectures in the morning or afternoon? In the afternoons.", "Why? Mine are in the afternoons too. You could give me a lift. We can share the petrol.", "Good idea. When do you think I could move in? Well, if you're interested and the rent is OK, I need someone by the 1st of June when the new rent period starts. Yes, that should be fine.", "The house seems big enough. The rent's reasonable. I've got an exam next week, so I'll move in after that if that's OK.", "Yeah, that sounds fine. That is the end of section 1. You now have half a minute to check your answers."], ["Now turn to section 2 on page 3. Section 2 You will hear a teacher giving a talk about a junior school to a group of parents.", "First you have some time to look at questions 11 to 17 on page 3. Now listen carefully and answer questions 11 to 17. OK. Can everybody hear me? Good.", "Well, I'd like to welcome all the new parents to Springdown Junior School. My name is Anne Rawson and I'm the assistant head teacher. What I'd like to do is tell you about the school day and show you round the school and perhaps you can ask me any questions you may have at the end.", "Right. First of all, let me start by telling you a little bit about what happens here and what's on offer. Children are expected to arrive at school between 8.45 and 8.50 and the bell is rung for everybody to go to their classrooms at 8.55 so that we can take the register.", "We then have assembly at 9.00 when the whole school meets in the hall for the head to talk to the children. He may discuss what's happened in the news or something that is important for the school. Lessons run until 4.00pm with an hour for lunch.", "Lunch is served in the canteen and children can bring their own packed lunch or a hot meal is available. They also have time to play outside and get some fresh air. In the middle of the morning and the middle of the afternoon, there are two breaks of 15 minutes when the children also generally go outside, unless it's wet.", "Now, we encourage the children to do as much as they can and we offer them several ways of achieving this. For example, on Thursday afternoons, rather than continuing with lessons, we expect the whole school to do sports. We vary these between summer and winter and everything is supervised by the teachers.", "Also, we like the children to work on something artistic over a long period of time. So, for each of the three terms, they are expected to produce a poster. This will normally be on something particular that they have studied that term, such as the environment.", "We also make sure we keep a close eye on how each child is doing in their schoolwork and every month, rather than the teacher giving the children a report, as I know some schools do, they have to do tests and we record their performance over the year. We are very proud of our school and of the very good results we achieve. Our teachers are all very committed to the school and at the end of the school day, many of them have set up clubs that the children go to for an extra hour to learn a new skill, such as music.", "Before you hear the rest of the talk, you have some time to look at questions 18 to 20 on page 4. Now listen and answer questions 18 to 20. OK, I'll quickly show you where everything is. We're here at the main entrance and on the right, where you would normally expect to find reception, you'll see the Head's office.", "He likes to see visitors personally and his door is always open. Opposite this are two of the classrooms, but most of the classrooms are down the long corridor. The library, then, is situated between those two classrooms and we are hoping that we will be able to create a computer room within that so that the children can have somewhere quiet to work on their own.", "On the left of the classrooms, we have converted one of the old cloakrooms to create a music room and children can go in there at lunchtime if they want to. Now, if you come with me through the main hall here... OK, now, as you can probably see, this main hall is a new addition this year and we are very pleased with it. We used to be squashed into the old assembly hall next door, which, as you can see, has now been turned into a gym for the children and we have weekly lessons here.", "Do feel free to go and look round the classrooms and I'll be waiting here to answer your questions. That is the end of Section 2. You now have half a minute to check your answers."], ["Now turn to Section 3 on page 5. Section 3 You will hear two students called Jen and Rob discussing a project they are about to start working on.", "First you have some time to look at questions 21 to 24 on page 5. Now listen carefully and answer questions 21 to 24. Hi Jen. Hi Rob.", "We need to look at this project we're doing together in Forensic Linguistics. Sure. The first thing we have to do is define Forensic Linguistics.", "I thought we could say something like Forensic Linguistics involves the analysis of language and forensic refers to using scientific techniques to solve crimes. So Forensic Linguistics involves analysing people's use of language to find out whether they've committed a crime. What do you think of that as a definition? Sounds OK.", "I looked it up in my dictionary and I got something similar. Then we can add something about what Forensic Linguists actually do to back it up. You know, like analysing documents to find out who wrote them.", "Good point. Let's do that. What about the actual project? I'm glad we chose voice identification as the topic.", "Yeah. We've been given a voice recording of a possible suspect. Not a real suspect of course.", "So we've got to listen to the recording and analyse their voice. Should be OK? Well, I've already listened to the recording and I can't even tell if it's a man or a woman. But I guess that doesn't matter.", "The accent's a local one, though I'm not sure how that will affect anything. Where we're really going to get in trouble is that the recording is very unclear. I'm sure they've done that to test us.", "Well, they weren't going to make it easy. We have to analyse the voice sample with that spectrograph instrument, don't we? Learning what to do with it is the only thing that really concerns me about this project. It'll be fine.", "I guess so. We have to interview the suspect and make our own recording face-to-face and decide if it's the same person as on the original recording, right? Yes. It's not an exact science but it's usually pretty accurate.", "You can often tell, even when they've got a cold, it's the same person but they might do something like speaking with another accent because the tutor suggests they do that just to test us. So let's get on with it then. Oh, and don't start your usual self-doubt about whether you can do the work or not.", "We usually do OK in the end. I reckon that as long as we focus on the main points of the assignment we can think about the finer details later. My problem is creating things to worry about before I've even started.", "Before you hear the rest of the discussion you have some time to look at questions 25 to 30 on page 6. Now listen and answer questions 25 to 30. We'll have to do some background reading first. I'll go to the library later and get what we need.", "OK. I've already looked at forensics today and it didn't say much about voice identification so we needn't bother with that one. Language and crime looks a bit more promising, doesn't it? I've got that out of the library already so we don't need to worry about borrowing that.", "Research methods in forensic linguistics. I guess we ought to borrow that. And voice identification will be a useful one.", "I'll borrow that from our classmate George. He won't need it for his project. But we should get out modern forensic techniques.", "We need all the help we can get on that subject. OK. That's that sorted out.", "Now on to the practical stuff. I'm not sure about how we're going to record the voices. I'm not too good on the technical side of things.", "Me neither. We'd better work out what we're doing. At least we get more than one opportunity to speak to the person playing the suspect.", "I just hope whoever it is won't make the task too tricky. I'm sure they won't be too hard on us. And as long as we do our research properly it shouldn't be too hard to do the rest of it.", "I'm more worried about fitting in the writing up. I know. We've got loads of other assignments to finish as well.", "Now, Rob, let's decide how we're going to split the writing between us. Are you any good at introductions? They always seem to let me down. OK.", "Leave that to me. Are you OK to do the literature review then? Maybe we should split that part. I don't mind writing the methodology section if you feel comfortable doing the discussion and conclusions.", "OK. And we can do the analysis between us as well. Great.", "Let's get started. That is the end of Section 3. You now have half a minute to check your answers."], ["Now turn to Section 4 on page 7. Section 4 You will hear a biology lecture on how living things deal with changes in their environment by entering a state called dormancy.", "First, you have some time to look at questions 31 to 40 on page 7. Now listen carefully and answer questions 31 to 40. We've been talking about some ways in which plants and animals deal with changes in their environment. And today we'll continue that discussion by looking at dormancy.", "First, we'll cover what dormancy is and why organisms become dormant. Dormancy is a state of inactivity that organisms or living things enter when they need to conserve the resources available to them and reduce their demands on their environment. Most major groups of plants and animals have some representatives that can become dormant.", "So what is the value of dormancy? To start with, animals that have the ability to become dormant can survive conditions which are stressful in environmental terms. For instance, when lakes, ponds, or rivers dry up, aquatic organisms that have the ability to enter dormancy can survive the drought, while others that cannot do this will die. Another advantage is that creatures that can become dormant in very inhospitable conditions, such as extreme cold, can live in a larger range of places than other organisms.", "And because of this, because they can live in places where other animals can't survive, when they are actually active and looking for food, the amount of competition they have to deal with from other creatures is greatly reduced. Let's move on to look at what causes dormancy. There are a number of variables, but the ones that are the most significant are changes in temperature and the amount of light organisms get.", "Availability of food, water, and oxygen is also very important. Now we'll explore some specific examples. Let us first look at dormancy in insects.", "Insects can experience a reduction in their metabolism, which is a form of dormancy called diapause. In insects, diapause is either a reaction to difficult environmental conditions or a necessary part of the life cycle, such as with butterflies or certain moths. In terms of environment, it's interesting to note that through dormancy insects can survive when it's very cold.", "Another creature we'll look at is fish. Fish share the same main environmental causes for dormancy as other creatures, but as one might imagine, they are particularly sensitive to drought. Let's take the African lungfish as an example.", "When the water supply is low, the African lungfish burrows deep into the mud. It surrounds itself with a cocoon of slime and remains inactive. While dormant, it faces two dangers.", "One is the possibility of starvation, and to overcome this, it relies on fat it has stored up in its body. The other is desiccation or drying up, which is addressed through a reduction in the production of urine. Snails are also known to become dormant.", "Some snails seal off their shell with a membrane of dried mucus after settling at their place of dormancy. Other snails do not have this possibility. They trust the protection of their shell.", "Snails that remain outside during their dormancy can usually be recognised by a rather brightly coloured shell reflecting the sunlight and so minimising evaporation. That is why in open habitats, banded snails usually have a yellow shell. Probably the most well-known type of dormancy is hibernation, which occurs in warm-blooded creatures during the winter.", "We know that warm-blooded animals maintain a regular body temperature. So what's really interesting about hibernators, true hibernators that is, is they can actually adapt to extreme conditions by turning off their internal thermostat, so to speak, and hibernating until conditions improve. Let's examine the behaviour of a true hibernator, the Arctic ground squirrel.", "This squirrel digs underground and builds a nest that is insulated. Once in its nest, it curls up into a ball and tucks in its arms, legs, and tail. Its body temperature mirrors the cold of its surroundings.", "At this point, the squirrel barely breathes and doesn't react to stimulus in a normal way. During this period of hibernation, the squirrel loses nearly 40% of its weight. The process of awakening for the Arctic ground squirrel takes about three hours.", "When this happens, there is a rapid rise in the heartbeat and circulation is affected. The area around the heart warms more quickly than the rest of the animal. And despite the strain of hibernation, within 24 hours of coming out of it, the squirrel's body processes are basically normal.", "That is the end of Section 4. You now have half a minute to check your answers. That is the end of the listening test. You now have 10 minutes to transfer your answers to the listening answer sheet."]]}]};
+const PLAN_SVG = "<svg viewBox=\"0 0 883 527\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"Arial, Helvetica, sans-serif\" role=\"img\" aria-label=\"Plan of Springdown Junior School\">\n<rect width=\"883\" height=\"527\" fill=\"#f6d5dd\"/>\n<g fill=\"#a9d3e3\" stroke=\"#3a4a55\" stroke-width=\"2.5\">\n<rect x=\"73\" y=\"18\" width=\"213\" height=\"342\"/>\n<rect x=\"286\" y=\"85\" width=\"112\" height=\"185\"/>\n<rect x=\"398\" y=\"85\" width=\"109\" height=\"77\"/>\n<rect x=\"507\" y=\"85\" width=\"113\" height=\"130\"/>\n<rect x=\"620\" y=\"85\" width=\"112\" height=\"130\"/>\n<rect x=\"732\" y=\"85\" width=\"111\" height=\"130\"/>\n<rect x=\"732\" y=\"345\" width=\"111\" height=\"130\"/>\n<rect x=\"587\" y=\"383\" width=\"145\" height=\"92\"/>\n</g>\n<g stroke=\"#3a4a55\" stroke-width=\"2.5\" fill=\"none\">\n<path d=\"M843 215 V345\"/>\n<path d=\"M73 475 H440 M470 475 H587\"/>\n</g>\n<g stroke=\"#3a4a55\" stroke-width=\"1.6\" fill=\"none\" stroke-dasharray=\"3 3\">\n<path d=\"M286 200 a22 22 0 0 1 -22 22\"/><path d=\"M286 300 a22 22 0 0 0 -22 22\"/>\n<path d=\"M450 162 a20 20 0 0 1 20 -20\"/>\n<path d=\"M560 215 a20 20 0 0 1 20 -20\"/><path d=\"M672 215 a20 20 0 0 1 20 -20\"/><path d=\"M784 215 a20 20 0 0 1 20 -20\"/>\n<path d=\"M800 345 a20 20 0 0 1 -20 -20\"/>\n<path d=\"M587 405 a20 20 0 0 1 20 20\"/>\n<path d=\"M440 475 a15 15 0 0 1 30 0\"/>\n</g>\n<g font-weight=\"bold\" fill=\"#111\" text-anchor=\"middle\" font-size=\"19\">\n<text x=\"180\" y=\"142\">MAIN HALL</text>\n<text x=\"563\" y=\"135\">CLASS</text>\n<text x=\"676\" y=\"135\">LIBRARY</text>\n<text x=\"787\" y=\"135\">CLASS</text>\n<text x=\"400\" y=\"510\">MAIN ENTRANCE</text>\n</g>\n<text x=\"66\" y=\"418\" font-weight=\"bold\" font-size=\"18\" fill=\"#111\">\u2190 TO OTHER CLASSROOMS</text>\n</svg>\n";
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const L = "ABCDEFGHIJ";
+let T = null, A = {}, cur = 1, curPart = 0, flags = new Set(), audio = new Audio(), phase = "", reviewEnd = 0, tick = null, autoPart = 0, pickChip = null;
+const REVIEW = 120;
+
+function show(id) { ["home", "start", "test", "result"].forEach(x => $("#" + x).classList.toggle("hide", x !== id)); const t = id === "test"; $("#hdr").classList.toggle("hide", !t); $("#nav").classList.toggle("hide", !t); $("#arrows").classList.toggle("hide", !t); window.scrollTo(0, 0); }
+function norm(s) { return String(s).toLowerCase().replace(/[’‘`]/g, "'").replace(/[$£€]/g, "").replace(/[.,:;!?"]/g, "").replace(/\s+/g, " ").trim().replace(/^(a|an|the) /, ""); }
+
+// ---------- routing ----------
+function route() {
+  stopAll();
+  const id = location.hash.slice(1); T = VOL.tests.find(t => t.id === id) || null;
+  if (!T) {
+    $("#vtitle").textContent = VOL.title; document.title = VOL.title;
+    $("#tlist").innerHTML = VOL.tests.map(t => '<a href="#' + t.id + '"><b>' + esc(t.title) + '</b><span>4 parts · 40 questions · ~' + Math.round(t.dur / 60 + 2) + ' min →</span></a>').join("");
+    show("home"); return;
+  }
+  document.title = VOL.title + " · " + T.title;
+  $("#stitle").textContent = VOL.title + " · " + T.title + " · Listening";
+  try { $("#cname").value = localStorage.getItem("v9name") || ""; } catch (e) {}
+  $("#sndbtn").textContent = "▶ Play sound";
+  show("start");
+}
+function stopAll() { audio.pause(); audio.removeAttribute("src"); clearInterval(tick); phase = ""; $("#pcontrols").pause(); }
+window.addEventListener("hashchange", route);
+
+// ---------- sound check ----------
+$("#sndbtn").onclick = () => {
+  if (!audio.paused) { audio.pause(); $("#sndbtn").textContent = "▶ Play sound"; return; }
+  audio.src = T.audio; audio.currentTime = 0; audio.volume = +$("#vol").value; audio.play(); $("#sndbtn").textContent = "■ Stop";
+};
+
+// ---------- build test ----------
+function gapHtml(s) { return esc(s).replace(/\{(\d+)\}/g, (m, n) => '<input class="gap" type="text" autocomplete="off" spellcheck="false" data-n="' + n + '" id="q' + n + '" placeholder="' + n + '" aria-label="Question ' + n + '">'); }
+function blockHtml(b) {
+  if (b.h) return '<div class="qh">' + esc(b.h) + '</div>';
+  if (b.p) return '<div class="qp">' + b.p + '</div>';
+  if (b.t) return '<div class="qt">' + esc(b.t) + '</div>';
+  if (b.ex) return '<div class="qex">' + b.ex + '</div>';
+  if (b.lines) return b.lines.map(l => '<div class="line" data-q="' + l.match(/\{(\d+)\}/)[1] + '">' + gapHtml(l) + '</div>').join("");
+  if (b.notes) return '<div class="notes">' + b.notes.map(l => l[0] === "#" ? '<div class="nh">' + esc(l.slice(1)) + '</div>' : '<div class="nl">' + gapHtml(l) + '</div>').join("") + '</div>';
+  if (b.mc) { const m = b.mc; return '<div class="mc" id="q' + m.n + '" data-q="' + m.n + '"><div class="qq"><span class="n">' + m.n + '</span>' + esc(m.q) + '</div>' +
+    m.o.map((o, i) => '<label class="opt"><input type="radio" name="r' + m.n + '" value="' + L[i] + '" data-n="' + m.n + '"><b>' + L[i] + '</b><span>' + esc(o) + '</span></label>').join("") + '</div>'; }
+  if (b.multi) { const m = b.multi, k = m.ns.join("-"); return '<div class="mc" id="q' + m.ns[0] + '" data-q="' + m.ns[0] + '" data-multi="' + k + '"><div class="qq"><span class="n">' + m.ns.join("–") + '</span>' + esc(m.q) + '</div>' +
+    m.o.map((o, i) => '<label class="opt"><input type="checkbox" value="' + L[i] + '" data-multi="' + k + '"><b>' + L[i] + '</b><span>' + esc(o) + '</span></label>').join("") + '</div>'; }
+  if (b.plan) { const p = b.plan, pos = { 18: [66.8, 74.5, 16], 19: [45.3, 17.2, 12], 20: [32.7, 25, 12.4] };
+    return '<div class="plan" id="q' + p.ns[0] + '" data-q="' + p.ns[0] + '"><div class="planimg">' + PLAN_SVG +
+      p.ns.map(n => '<div class="dz" id="dz' + n + '" data-n="' + n + '" style="left:' + pos[n][0] + '%;top:' + pos[n][1] + '%;width:' + pos[n][2] + '%"><span class="num">' + n + '</span></div>').join("") +
+      '</div><div class="optlist"><div class="ttl">Places</div>' + p.opts.map(([l, t]) => '<div class="chip" draggable="true" data-l="' + l + '" data-t="' + esc(t) + '"><b>' + l + '</b>&nbsp; ' + esc(t) + '</div>').join("") + '</div></div>'; }
+  return "";
+}
+function partOf(n) { return T.parts.findIndex(p => n >= p.q[0] && n <= p.q[1]); }
+function renderPart(i, focusQ) {
+  curPart = i; const P = T.parts[i];
+  $("#ptitle").textContent = "Part " + (i + 1); $("#pintro").textContent = P.intro;
+  $("#qinner").innerHTML = P.blocks.map(blockHtml).join("");
+  // restore answers
+  $("#qinner").querySelectorAll("input.gap").forEach(g => { g.value = A[g.dataset.n] || ""; });
+  $("#qinner").querySelectorAll('input[type=radio]').forEach(r => { r.checked = A[r.dataset.n] === r.value; r.closest(".opt").classList.toggle("sel", r.checked); });
+  $("#qinner").querySelectorAll('input[type=checkbox]').forEach(c => { c.checked = (A["m" + c.dataset.multi] || []).includes(c.value); c.closest(".opt").classList.toggle("sel", c.checked); });
+  $("#qinner").querySelectorAll(".dz").forEach(z => fillZone(z));
+  wirePart();
+  $("#qarea").scrollTop = 0;
+  setCur(focusQ || P.q[0], !!focusQ);
+}
+function fillZone(z) {
+  const n = z.dataset.n, l = A[n], c = l && $('#qinner .chip[data-l="' + l + '"]');
+  z.innerHTML = l && c ? '<span><b>' + l + '</b> ' + esc(c.dataset.t) + '</span>' : '<span class="num">' + n + '</span>';
+  z.classList.toggle("full", !!l);
+  $("#qinner").querySelectorAll(".chip").forEach(ch => ch.classList.toggle("used", Object.entries(A).some(([k, v]) => /^\d+$/.test(k) && v === ch.dataset.l && document.getElementById("dz" + k))));
+}
+function placeChip(n, l) { Object.keys(A).forEach(k => { if (A[k] === l && document.getElementById("dz" + k)) delete A[k]; }); if (l) A[n] = l; else delete A[n]; document.querySelectorAll("#qinner .dz").forEach(fillZone); setCur(+n); updNav(); }
+function wirePart() {
+  const q = $("#qinner");
+  q.querySelectorAll("input.gap").forEach(g => { g.addEventListener("input", () => { A[g.dataset.n] = g.value; updNav(); }); g.addEventListener("focus", () => setCur(+g.dataset.n)); });
+  q.querySelectorAll("input[type=radio]").forEach(r => r.addEventListener("change", () => { A[r.dataset.n] = r.value; q.querySelectorAll('input[name="' + r.name + '"]').forEach(x => x.closest(".opt").classList.toggle("sel", x.checked)); setCur(+r.dataset.n); updNav(); }));
+  q.querySelectorAll("input[type=checkbox]").forEach(c => c.addEventListener("change", () => {
+    const k = c.dataset.multi, box = q.querySelectorAll('input[data-multi="' + k + '"]:checked');
+    if (box.length > 2) { c.checked = false; return; }
+    A["m" + k] = [...box].map(x => x.value); q.querySelectorAll('input[data-multi="' + k + '"]').forEach(x => x.closest(".opt").classList.toggle("sel", x.checked));
+    const ns = k.split("-").map(Number); setCur(ns[Math.min(A["m" + k].length, ns.length) - 1] || ns[0]); updNav();
+  }));
+  q.querySelectorAll(".mc").forEach(m => m.addEventListener("click", () => { if (!m.dataset.multi) setCur(+m.dataset.q); }));
+  // drag & drop / click to place
+  q.querySelectorAll(".chip").forEach(ch => {
+    ch.addEventListener("dragstart", e => { e.dataTransfer.setData("text/plain", ch.dataset.l); });
+    ch.addEventListener("click", () => { q.querySelectorAll(".chip").forEach(x => x.classList.toggle("pick", x === ch && !ch.classList.contains("pick"))); pickChip = ch.classList.contains("pick") ? ch.dataset.l : null; });
+  });
+  q.querySelectorAll(".dz").forEach(z => {
+    z.addEventListener("dragover", e => { e.preventDefault(); z.classList.add("over"); });
+    z.addEventListener("dragleave", () => z.classList.remove("over"));
+    z.addEventListener("drop", e => { e.preventDefault(); z.classList.remove("over"); placeChip(z.dataset.n, e.dataTransfer.getData("text/plain")); });
+    z.addEventListener("click", () => { if (pickChip) { placeChip(z.dataset.n, pickChip); pickChip = null; q.querySelectorAll(".chip").forEach(x => x.classList.remove("pick")); } else setCur(+z.dataset.n); });
+    z.addEventListener("dblclick", () => placeChip(z.dataset.n, null));
+    z.draggable = true; z.addEventListener("dragstart", e => { if (A[z.dataset.n]) e.dataTransfer.setData("text/plain", A[z.dataset.n]); });
+  });
+  const ol = q.querySelector(".optlist");
+  if (ol) { ol.addEventListener("dragover", e => e.preventDefault()); ol.addEventListener("drop", e => { e.preventDefault(); const l = e.dataTransfer.getData("text/plain"); const k = Object.keys(A).find(k => A[k] === l && document.getElementById("dz" + k)); if (k) placeChip(k, null); }); }
+}
+function answered(n) {
+  for (const P of T.parts) for (const b of P.blocks) if (b.multi && b.multi.ns.includes(n)) return (A["m" + b.multi.ns.join("-")] || []).length > b.multi.ns.indexOf(n);
+  return !!(A[n] && String(A[n]).trim());
+}
+function setCur(n, scroll) {
+  cur = n; document.querySelectorAll("#qinner .dz").forEach(z => z.classList.toggle("cur", +z.dataset.n === n));
+  if (scroll) { const el = document.getElementById("q" + n) || document.getElementById("dz" + n) || [...document.querySelectorAll("#qinner [data-multi]")].find(x => x.dataset.multi && x.dataset.multi.split("-").map(Number).includes(n));
+    if (el) { el.scrollIntoView({ block: "center" }); if (el.tagName === "INPUT") el.focus({ preventScroll: true }); } }
+  updNav();
+}
+function updNav() {
+  $("#parts").innerHTML = T.parts.map((P, i) => {
+    const ns = []; for (let n = P.q[0]; n <= P.q[1]; n++) ns.push(n);
+    const done = ns.filter(answered).length;
+    return '<div class="pt' + (i === curPart ? " on" : "") + '" data-p="' + i + '"><span class="pl">Part ' + (i + 1) + '</span><span class="cnt">' + done + ' of ' + ns.length + '</span><span class="qns">' +
+      ns.map(n => '<button class="qn' + (answered(n) ? " ans" : "") + (n === cur ? " cur" : "") + (flags.has(n) ? " flag" : "") + '" data-n="' + n + '" aria-label="Question ' + n + '">' + n + '</button>').join("") + '</span></div>';
+  }).join("");
+}
+$("#parts").addEventListener("click", e => {
+  const b = e.target.closest(".qn"), p = e.target.closest(".pt");
+  if (b) { goQ(+b.dataset.n); return; }
+  if (p && +p.dataset.p !== curPart) renderPart(+p.dataset.p);
+});
+function goQ(n) { const p = partOf(n); if (p !== curPart) renderPart(p, n); else setCur(n, true); }
+$("#prevbtn").onclick = () => { if (cur > 1) goQ(cur - 1); };
+$("#nextbtn").onclick = () => { if (cur < 40) goQ(cur + 1); };
+$("#parts").addEventListener("contextmenu", e => { const b = e.target.closest(".qn"); if (!b) return; e.preventDefault(); const n = +b.dataset.n; flags.has(n) ? flags.delete(n) : flags.add(n); updNav(); });
+$("#exitbtn").onclick = () => modal('<b>Quay lại VOLUME 9?</b><p>Bài làm hiện tại sẽ không được lưu.</p>', [["Ở lại"], ["Quay lại VOLUME 9", () => { phase = ""; location.hash = ""; }, "pbtn"]]);
+$("#vol").oninput = e => { audio.volume = +e.target.value; };
+$("#setbtn").onclick = e => { e.stopPropagation(); $("#menu").classList.toggle("hide"); };
+document.addEventListener("click", e => { if (!e.target.closest("#menu") && !e.target.closest("#setbtn")) $("#menu").classList.add("hide"); if (!e.target.closest("#ctx")) $("#ctx").classList.add("hide"); });
+document.querySelectorAll('input[name=fs]').forEach(r => r.onchange = () => document.documentElement.style.setProperty("--fs", r.value));
+
+// ---------- highlight (right-click) ----------
+let ctxRange = null, ctxMark = null;
+$("#qarea").addEventListener("contextmenu", e => {
+  const sel = window.getSelection(), mk = e.target.closest("mark.hl");
+  ctxRange = sel.rangeCount && !sel.isCollapsed && $("#qarea").contains(sel.anchorNode) ? sel.getRangeAt(0).cloneRange() : null; ctxMark = mk;
+  if (!ctxRange && !mk) return;
+  e.preventDefault();
+  const c = $("#ctx"); c.innerHTML = (ctxRange ? '<div data-a="hl">Highlight</div>' : "") + (mk ? '<div data-a="cl">Clear</div>' : "") + '<div data-a="ca">Clear all</div>';
+  c.style.left = e.clientX + "px"; c.style.top = e.clientY + "px"; c.classList.remove("hide");
+});
+$("#ctx").addEventListener("click", e => {
+  const a = e.target.dataset.a; $("#ctx").classList.add("hide");
+  if (a === "hl" && ctxRange) highlight(ctxRange);
+  if (a === "cl" && ctxMark) unwrap(ctxMark);
+  if (a === "ca") document.querySelectorAll("#qarea mark.hl").forEach(unwrap);
+  window.getSelection().removeAllRanges();
+});
+function unwrap(m) { const p = m.parentNode; while (m.firstChild) p.insertBefore(m.firstChild, m); p.removeChild(m); p.normalize(); }
+function highlight(r) {
+  const w = document.createTreeWalker(r.commonAncestorContainer.nodeType === 3 ? r.commonAncestorContainer.parentNode : r.commonAncestorContainer, NodeFilter.SHOW_TEXT);
+  const nodes = []; let n; while ((n = w.nextNode())) if (r.intersectsNode(n) && n.textContent.trim()) nodes.push(n);
+  nodes.forEach(t => {
+    let s = 0, e = t.length;
+    if (t === r.startContainer) s = r.startOffset; if (t === r.endContainer) e = r.endOffset;
+    if (e <= s) return;
+    const mid = t.splitText(s); mid.splitText(e - s);
+    const m = document.createElement("mark"); m.className = "hl"; mid.parentNode.insertBefore(m, mid); m.appendChild(mid);
+  });
+}
+
+// ---------- run test ----------
+$("#startbtn").onclick = () => {
+  try { localStorage.setItem("v9name", $("#cname").value.trim()); } catch (e) {}
+  A = {}; flags = new Set(); cur = 1; autoPart = 0;
+  $("#cand").textContent = ($("#cname").value.trim() || "Candidate") + " · " + VOL.title + " " + T.title;
+  const practice = $("#practice").checked, pc = $("#pcontrols");
+  audio.pause();
+  if (practice) { audio = pc; } else { audio = new Audio(); }
+  pc.classList.toggle("hide", !practice);
+  audio.src = T.audio; audio.currentTime = 0; audio.volume = +$("#vol").value;
+  audio.onended = () => { phase = "review"; reviewEnd = Date.now() + REVIEW * 1000; };
+  audio.ontimeupdate = () => { const i = T.parts.reduce((k, P, j) => audio.currentTime >= P.start ? j : k, 0); if (i > autoPart) { autoPart = i; if (i !== curPart) renderPart(i); } };
+  phase = "listen"; show("test"); renderPart(0);
+  audio.play().catch(() => {});
+  clearInterval(tick); tick = setInterval(timer, 500); timer();
+};
+function timer() {
+  let left;
+  if (phase === "listen") left = ((audio.duration || T.dur) - audio.currentTime) + REVIEW;
+  else if (phase === "review") left = (reviewEnd - Date.now()) / 1000;
+  else return;
+  if (left <= 0) { finish(); return; }
+  const m = Math.floor(left / 60), s = Math.floor(left % 60);
+  $("#tleft").textContent = phase === "review" ? "Check your answers: " + m + ":" + String(s).padStart(2, "0") : (left < 120 ? m + ":" + String(s).padStart(2, "0") + " left" : Math.ceil(left / 60) + " minutes left");
+  $("#timer").classList.toggle("warn", phase === "review" || left < 120);
+}
+window.addEventListener("beforeunload", e => { if (phase) { e.preventDefault(); e.returnValue = ""; } });
+function modal(html, acts) {
+  $("#mtext").innerHTML = html; $("#macts").innerHTML = "";
+  acts.forEach(([t, f, cls]) => { const b = document.createElement("button"); b.className = cls || "gbtn"; b.textContent = t; b.onclick = () => { $("#modal").classList.add("hide"); f && f(); }; $("#macts").appendChild(b); });
+  $("#modal").classList.remove("hide");
+}
+$("#submitbtn").onclick = () => {
+  let un = 0; for (let n = 1; n <= 40; n++) if (!answered(n)) un++;
+  modal('<b>Submit your answers?</b><p>' + (un ? "You have " + un + " unanswered question" + (un > 1 ? "s" : "") + ". " : "") + 'You will not be able to change your answers after submitting.</p>',
+    [["Cancel"], ["Submit", finish, "pbtn"]]);
+};
+
+// ---------- results ----------
+const BAND = [[39, 9], [37, 8.5], [35, 8], [32, 7.5], [30, 7], [26, 6.5], [23, 6], [18, 5.5], [16, 5], [13, 4.5], [10, 4], [8, 3.5], [6, 3], [4, 2.5], [2, 2], [1, 1], [0, 0]];
+function grade() {
+  const R = {};
+  for (let n = 1; n <= 40; n++) R[n] = { you: A[n] || "", ok: false };
+  T.parts.forEach(P => P.blocks.forEach(b => {
+    if (b.multi) { const k = b.multi.ns.join("-"), sel = (A["m" + k] || []).slice().sort(), key = T.key[b.multi.ns[0]];
+      b.multi.ns.forEach((n, i) => { R[n] = { you: sel[i] || "", ok: !!sel[i] && key.includes(sel[i]) }; }); }
+  }));
+  for (let n = 1; n <= 40; n++) {
+    const isMulti = T.parts.some(P => P.blocks.some(b => b.multi && b.multi.ns.includes(n)));
+    if (!isMulti) R[n].ok = !!String(R[n].you).trim() && T.key[n].some(k => norm(k) === norm(R[n].you));
+  }
+  return R;
+}
+function finish() {
+  if (!phase) return;
+  phase = ""; clearInterval(tick); audio.pause();
+  const R = grade(), score = Object.values(R).filter(r => r.ok).length, band = BAND.find(([s]) => score >= s)[1];
+  let h = '<a class="back" href="#">← Quay lại VOLUME 9</a><h1>' + esc(VOL.title + " · " + T.title) + ' – Kết quả</h1>' +
+    '<div class="score"><div class="big">Số câu đúng<b>' + score + ' / 40</b></div><div class="big">Band ước tính<b>' + band.toFixed(1) + '</b></div></div>' +
+    '<p style="font-size:13.5px;color:#555">Bấm vào từng câu để xem giải thích. Band tham khảo theo bảng quy đổi Listening Academic.</p>' +
+    '<div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0"><button class="pbtn" id="again">Làm lại</button><a class="gbtn" style="text-decoration:none" href="#">← Quay lại VOLUME 9</a></div>';
+  T.parts.forEach((P, i) => {
+    h += '<h3 style="margin-top:22px">Part ' + (i + 1) + '</h3><table class="rv"><tr><th style="width:44px">Câu</th><th>Bạn trả lời</th><th>Đáp án</th><th style="width:44px"></th></tr>';
+    for (let n = P.q[0]; n <= P.q[1]; n++) {
+      const r = R[n];
+      h += '<tr class="q" data-n="' + n + '"><td><b>' + n + '</b></td><td>' + (r.you ? esc(r.you) : '<i style="color:#888">(bỏ trống)</i>') + '</td><td>' + esc(T.show[n]) + '</td><td class="' + (r.ok ? "ok" : "no") + '">' + (r.ok ? "✓" : "✗") + '</td></tr>' +
+        '<tr class="exr hide" id="ex' + n + '"><td></td><td colspan="3">' + esc(T.ex[n]) + '</td></tr>';
+    }
+    h += '</table>';
+  });
+  h += '<h3 style="margin-top:26px">Nghe lại và xem transcript</h3><audio id="rvaudio" controls preload="metadata" src="' + esc(T.audio) + '"></audio>' +
+    T.tr.map((ps, i) => '<details><summary>Transcript – Part ' + (i + 1) + ' <span style="font-weight:normal;color:#666;font-size:13px">(' + fmt(T.parts[i].start) + ')</span> <button class="gbtn" style="padding:3px 10px;font-size:13px;margin-left:8px" data-seek="' + T.parts[i].start + '">▶ Nghe từ đầu Part ' + (i + 1) + '</button></summary><div class="trp">' + ps.map(p => '<p>' + esc(p) + '</p>').join("") + '</div></details>').join("");
+  $("#result").innerHTML = h; show("result");
+  $("#result").querySelectorAll("tr.q").forEach(tr => tr.onclick = () => $("#ex" + tr.dataset.n).classList.toggle("hide"));
+  $("#result").querySelectorAll("[data-seek]").forEach(b => b.onclick = e => { e.preventDefault(); const a = $("#rvaudio"); a.currentTime = +b.dataset.seek; a.play(); });
+  $("#again").onclick = () => route();
+}
+function fmt(s) { return Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0"); }
+route();
+</script>
+</body>
+</html>
